@@ -1,13 +1,39 @@
 export const App = jest.fn();
-export const TFile = jest.fn();
-export const TFolder = jest.fn();
+
+export class TAbstractFile {
+  path = "";
+  name = "";
+}
+
+export class TFile extends TAbstractFile {
+  basename = "";
+  extension = "";
+}
+
+export class TFolder extends TAbstractFile {
+  children: TAbstractFile[] = [];
+}
+
 export const Notice = jest.fn();
 export class Vault {
   getAbstractFileByPath = jest.fn();
+  getFolderByPath = jest.fn();
+  getRoot = jest.fn();
   create = jest.fn();
   getFiles = jest.fn();
   cachedRead = jest.fn();
   getAllFolders = jest.fn();
+
+  static recurseChildren(root: TFolder, cb: (file: TAbstractFile) => void): void {
+    cb(root);
+    for (const child of root.children) {
+      if (child instanceof TFolder) {
+        Vault.recurseChildren(child, cb);
+      } else {
+        cb(child);
+      }
+    }
+  }
 }
 
 type DomElementInfo = {
@@ -96,4 +122,10 @@ export class AbstractInputSuggest<_T> {
   close() {}
 }
 
-export const normalizePath = (path: string) => path;
+export const normalizePath = (path: string): string => {
+  const normalized = path
+    .replace(/\\/g, "/")
+    .replace(/\/+/g, "/")
+    .replace(/^\/+|\/+$/g, "");
+  return normalized || "/";
+};

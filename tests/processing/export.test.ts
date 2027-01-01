@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import type { App, TAbstractFile } from "obsidian";
+import { type App, Notice, type TAbstractFile } from "obsidian";
 import { exportToMarkdown } from "../../src/processing/export";
 import { queryGoodreadsForBookID } from "../../src/processing/goodreads";
 import type { BookHighlights } from "../../src/processing/model";
@@ -8,7 +8,7 @@ import type { KindleImportPluginSettings } from "../../src/settings/pluginSettin
 jest.mock("obsidian", () => ({
   normalizePath: (path: string) => path,
   App: class {},
-  Notice: class {},
+  Notice: jest.fn(),
 }));
 
 jest.mock("../../src/processing/goodreads", () => ({
@@ -21,6 +21,7 @@ describe("Export", () => {
   let notebook: BookHighlights;
 
   beforeEach(() => {
+    jest.mocked(Notice).mockClear();
     app = jest.mocked<App>({
       vault: {
         getAbstractFileByPath: jest.fn(),
@@ -236,5 +237,13 @@ describe("Export", () => {
     expect(content).toMatch(
       /^---\ntags:\n\s{2}- books\ntitle: "Sample Book: A Tale"\nauthor:\n\s{2}- Ima Writer\n\s{2}- Al Gorithm\n---/,
     );
+  });
+
+  test("awaits vault.create before showing export notice and propagates rejection", async () => {
+    app.vault.getAbstractFileByPath.mockReturnValue(null);
+    app.vault.create.mockRejectedValue(new Error("Folder does not exist"));
+
+    await expect(exportToMarkdown(notebook, app, settings)).rejects.toThrow("Folder does not exist");
+    expect(Notice).not.toHaveBeenCalled();
   });
 });
