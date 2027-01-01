@@ -130,7 +130,92 @@ describe("Export", () => {
     await exportToMarkdown(notebook, app, settings);
 
     const md = app.vault.create.mock.calls[0][1] as string;
-    expect(md).toContain("> [!quote] Quote\nHighlight 4");
+    expect(md).toContain("> [!quote] Quote\n> Highlight 4");
+  });
+
+  test("formats linked note as a nested callout inside the quote", async () => {
+    notebook.chapterHighlights = [
+      {
+        chapterName: "Chapter 1",
+        highlights: [
+          {
+            text: "Quoted passage.",
+            pageNumber: 28,
+            type: "quote",
+            note: "My handwritten thought.",
+          },
+        ],
+      },
+    ];
+    app.vault.getAbstractFileByPath.mockReturnValue(null);
+    await exportToMarkdown(notebook, app, settings);
+
+    const md = app.vault.create.mock.calls[0][1] as string;
+    expect(md).toContain(
+      [
+        "### Chapter 1",
+        "",
+        "> [!quote] Quote (Page 28)",
+        "> Quoted passage.",
+        ">",
+        "> > [!note] Note",
+        "> > My handwritten thought.",
+      ].join("\n"),
+    );
+  });
+
+  test("formats multiline quote and multiline linked note properly", async () => {
+    notebook.chapterHighlights = [
+      {
+        highlights: [
+          {
+            text: "Quote line 1\n\nQuote line 2",
+            type: "quote",
+            note: "Note line 1\nNote line 2",
+          },
+        ],
+      },
+    ];
+    app.vault.getAbstractFileByPath.mockReturnValue(null);
+    await exportToMarkdown(notebook, app, settings);
+
+    const md = app.vault.create.mock.calls[0][1] as string;
+    expect(md).toContain(
+      [
+        "> [!quote] Quote",
+        "> Quote line 1",
+        ">",
+        "> Quote line 2",
+        ">",
+        "> > [!note] Note",
+        "> > Note line 1",
+        "> > Note line 2",
+      ].join("\n"),
+    );
+  });
+
+  test("formats standalone notes with and without page number", async () => {
+    notebook.chapterHighlights = [
+      {
+        highlights: [
+          {
+            text: "Standalone with page",
+            pageNumber: 12,
+            type: "note",
+          },
+          {
+            text: "Standalone without page",
+            type: "note",
+          },
+        ],
+      },
+    ];
+    app.vault.getAbstractFileByPath.mockReturnValue(null);
+    await exportToMarkdown(notebook, app, settings);
+
+    const md = app.vault.create.mock.calls[0][1] as string;
+    expect(md).toContain("> [!note] Note (Page 12)\n> Standalone with page");
+    expect(md).toContain("> [!note] Note\n> Standalone without page");
   });
 
   test("throws for invalid highlight type", async () => {
