@@ -1,4 +1,4 @@
-# Kindle Highlight Import
+# Kindle Highlights Import
 
 [![Build and Test Project](https://github.com/LeonLuttenberger/obsidian-kindle-highlight-import/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/LeonLuttenberger/obsidian-kindle-highlight-import/actions/workflows/build-and-test.yml)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/LeonLuttenberger/obsidian-kindle-highlight-import/main.svg)](https://results.pre-commit.ci/latest/github/LeonLuttenberger/obsidian-kindle-highlight-import/main)
@@ -16,7 +16,7 @@ This project is a plugin for [Obsidian](https://obsidian.md/) that allows users 
 ### From Obsidian
 
 1. Open Obsidian and go to **Settings → Community plugins → Browse**.
-2. Search for "Kindle Highlight Import" and install it.
+2. Search for "Kindle Highlights Import" and install it.
 3. Enable the plugin.
 
 ### Manual installation
@@ -24,6 +24,7 @@ This project is a plugin for [Obsidian](https://obsidian.md/) that allows users 
 1. Download the latest release from the [Releases](https://github.com/LeonLuttenberger/obsidian-kindle-highlight-import/releases) page.
 2. Extract the downloaded archive.
 3. Copy the extracted folder to your Obsidian plugins folder:
+
    ```bash
    cp -r /path/to/extracted/folder /path/to/your/obsidian/vault/.obsidian/plugins/kindle-highlight-import
    ```
@@ -38,9 +39,9 @@ This project is a plugin for [Obsidian](https://obsidian.md/) that allows users 
 
 ### Configuration
 
-Adjust the plugin's settings in **Settings → Kindle Highlight Import** to customize its behavior:
+Adjust the plugin's settings in **Settings → Kindle Highlights Import** to customize its behavior:
 
-- **Notebook location** – path in your vault where Kindle notebook HTML exports are stored. This is used by the *Import Kindle notebook from vault* command.
+- **Notebook location** – path in your vault where Kindle notebook HTML exports are stored. This is used by the _Import Kindle notebook from vault_ command.
 - **Book notes location** – folder where generated Markdown notes are saved. If left empty, notes are created at the vault root.
 - **Query Goodreads** – when enabled, the plugin searches Goodreads for the book and adds a link to the page in the exported note.
 - **Goodreads user ID** – optional ID used to link your own Kindle notes on Goodreads; only relevant if Goodreads querying is enabled.
@@ -51,14 +52,17 @@ Contributions are welcome! Please follow these steps:
 
 1. Fork the repository.
 2. Create a new branch for your feature or bugfix:
+
    ```bash
    git checkout -b feature-name
    ```
 3. Commit your changes:
+
    ```bash
    git commit -m "Add feature-name"
    ```
 4. Push to your fork:
+
    ```bash
    git push origin feature-name
    ```

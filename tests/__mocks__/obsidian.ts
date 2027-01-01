@@ -10,14 +10,69 @@ export class Vault {
   getAllFolders = jest.fn();
 }
 
+type DomElementInfo = {
+  cls?: string | string[];
+  text?: string;
+  type?: string;
+  attr?: Record<string, string | number | boolean | null>;
+};
+
+function attachDomHelpers(el: HTMLElement): HTMLElement {
+  const target = el as HTMLElement & {
+    createEl: <K extends keyof HTMLElementTagNameMap>(tag: K, o?: DomElementInfo | string) => HTMLElementTagNameMap[K];
+    createDiv: (o?: DomElementInfo | string) => HTMLDivElement;
+    empty: () => void;
+  };
+
+  target.createEl = <K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    o?: DomElementInfo | string,
+  ): HTMLElementTagNameMap[K] => {
+    const child = document.createElement(tag);
+    if (typeof o === "string") {
+      child.className = o;
+    } else if (o) {
+      if (o.cls) {
+        child.className = Array.isArray(o.cls) ? o.cls.join(" ") : o.cls;
+      }
+      if (o.text !== undefined) {
+        child.textContent = o.text;
+      }
+      if (o.type !== undefined && "type" in child) {
+        (child as HTMLInputElement).type = o.type;
+      }
+      if (o.attr) {
+        for (const [key, value] of Object.entries(o.attr)) {
+          if (value !== null) {
+            child.setAttribute(key, String(value));
+          }
+        }
+      }
+    }
+    attachDomHelpers(child);
+    el.appendChild(child);
+    return child;
+  };
+
+  target.createDiv = (o?: DomElementInfo | string): HTMLDivElement => {
+    return target.createEl("div", o);
+  };
+
+  target.empty = () => {
+    el.textContent = "";
+  };
+
+  return el;
+}
+
 export class Modal {
   app: unknown;
   contentEl: HTMLElement;
   modalEl: HTMLElement;
   constructor(app: unknown) {
     this.app = app;
-    this.contentEl = document.createElement("div");
-    this.modalEl = document.createElement("div");
+    this.contentEl = attachDomHelpers(document.createElement("div"));
+    this.modalEl = attachDomHelpers(document.createElement("div"));
   }
   open() {}
   close() {}
