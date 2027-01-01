@@ -65,6 +65,6 @@ If a command cannot run because of an environment limitation, note the exact err
 
 ## Git and PR guidance
 
-- Keep commits focused and use clear imperative commit messages.
+- Keep commits focused and use Conventional Commits format (`<type>[optional scope]: <description>`), such as `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `build:`, or `ci:`, with clear imperative descriptions.
 - Mention the tests and checks run in PR descriptions.
 - If behavior changes affect users, update `README.md` or other documentation in the same change.
