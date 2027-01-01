@@ -41,10 +41,14 @@ describe("KindlePDFParser", () => {
     expect(parsed.authors).toEqual(["John Doe", "Jane Doe"]);
     expect(parsed.chapterHighlights).toHaveLength(1);
     const chapter = parsed.chapterHighlights[0];
-    expect(chapter.highlights).toHaveLength(3);
-    expect(chapter.highlights[0]).toEqual({ text: "First highlight text", pageNumber: 1, type: "quote" });
-    expect(chapter.highlights[1]).toEqual({ text: "first note", pageNumber: 1, type: "note" });
-    expect(chapter.highlights[2]).toEqual({ text: "Second highlight text", pageNumber: 2, type: "quote" });
+    expect(chapter.highlights).toHaveLength(2);
+    expect(chapter.highlights[0]).toEqual({
+      text: "First highlight text",
+      pageNumber: 1,
+      type: "quote",
+      note: "first note",
+    });
+    expect(chapter.highlights[1]).toEqual({ text: "Second highlight text", pageNumber: 2, type: "quote" });
   });
 
   test("throws error if no author found", async () => {

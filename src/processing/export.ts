@@ -11,23 +11,33 @@ function getMdFileTitle(bookTitle: string): string {
   return bookTitle.trim();
 }
 
-function highlightToQuoteString(highlight: Highlight): string {
-  let titleLine: string;
+function formatBlockquoteText(text: string, prefix: string): string {
+  return text
+    .split(/\r?\n/)
+    .map((line) => (line.length > 0 ? `${prefix} ${line}` : prefix))
+    .join("\n");
+}
 
+function highlightToQuoteString(highlight: Highlight): string {
   if (highlight.type === "note") {
-    titleLine = "> [!note] Note";
-  } else if (highlight.type === "quote") {
-    if (highlight.pageNumber) {
-      titleLine = `> [!quote] Quote (Page ${highlight.pageNumber})`;
-    } else {
-      titleLine = "> [!quote] Quote";
-    }
-  } else {
-    throw new Error(`Invalid highlight type: ${highlight.type}`);
+    const titleLine = highlight.pageNumber ? `> [!note] Note (Page ${highlight.pageNumber})` : "> [!note] Note";
+    return `${titleLine}\n${formatBlockquoteText(highlight.text, ">")}`;
   }
 
-  const textLine = highlight.text;
-  return `${titleLine}\n${textLine}`;
+  if (highlight.type === "quote") {
+    const titleLine = highlight.pageNumber ? `> [!quote] Quote (Page ${highlight.pageNumber})` : "> [!quote] Quote";
+    const lines = [titleLine, formatBlockquoteText(highlight.text, ">")];
+
+    if (highlight.note) {
+      lines.push(">");
+      lines.push("> > [!note] Note");
+      lines.push(formatBlockquoteText(highlight.note, "> >"));
+    }
+
+    return lines.join("\n");
+  }
+
+  throw new Error(`Invalid highlight type: ${highlight.type}`);
 }
 
 function stringifyBookHighlights(

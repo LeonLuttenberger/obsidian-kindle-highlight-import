@@ -102,11 +102,11 @@ function parsePdfTextLines(lines: string[]): BookHighlights {
       i++;
     }
 
-    highlights.push({
+    const highlight: Highlight = {
       text: quoteLines.join(" "),
       pageNumber: pageNumber,
       type: "quote",
-    });
+    };
 
     // If this was a quote_and_note, we need to collect the note text
     if (matchType === "quote_and_note") {
@@ -120,12 +120,13 @@ function parsePdfTextLines(lines: string[]): BookHighlights {
         i++;
       }
 
-      highlights.push({
-        text: noteLines.join(" "),
-        pageNumber: pageNumber,
-        type: "note",
-      });
+      const noteText = noteLines.join(" ").trim();
+      if (noteText) {
+        highlight.note = noteText;
+      }
     }
+
+    highlights.push(highlight);
   }
 
   return {
