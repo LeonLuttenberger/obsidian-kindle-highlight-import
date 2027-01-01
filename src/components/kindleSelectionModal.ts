@@ -1,4 +1,4 @@
-import { type App, Notice, SuggestModal, type TFile } from "obsidian";
+import { type App, Notice, normalizePath, SuggestModal, TFile, Vault } from "obsidian";
 import { ACCEPTED_EXTENSIONS } from "src/components/component-utils";
 import { exportToMarkdown } from "src/processing/export";
 import type { BookHighlights } from "src/processing/model";
@@ -17,11 +17,31 @@ export class KindleSelectionModal extends SuggestModal<TFile> {
 
   // Returns all available suggestions.
   getSuggestions(query: string): TFile[] {
-    return this.app.vault
-      .getFiles()
-      .filter((file) => ACCEPTED_EXTENSIONS.includes(file.extension))
-      .filter((file) => file.path.startsWith(this.settings.notebooksLocation))
-      .filter((file) => file.name.toLowerCase().includes(query.toLowerCase()));
+    const trimmedLocation = this.settings.notebooksLocation.trim();
+    const normalizedLocation = trimmedLocation ? normalizePath(trimmedLocation) : "";
+    const rootFolder =
+      !normalizedLocation || normalizedLocation === "/"
+        ? this.app.vault.getRoot()
+        : this.app.vault.getFolderByPath(normalizedLocation);
+
+    if (!rootFolder) {
+      return [];
+    }
+
+    const lowerQuery = query.toLowerCase();
+    const files: TFile[] = [];
+
+    Vault.recurseChildren(rootFolder, (child) => {
+      if (
+        child instanceof TFile &&
+        ACCEPTED_EXTENSIONS.includes(child.extension) &&
+        child.name.toLowerCase().includes(lowerQuery)
+      ) {
+        files.push(child);
+      }
+    });
+
+    return files;
   }
 
   // Renders each suggestion item.
