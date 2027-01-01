@@ -26,7 +26,7 @@ export class KindleSelectionModal extends SuggestModal<TFile> {
 
   // Renders each suggestion item.
   renderSuggestion(book: TFile, el: HTMLElement): void {
-    el.createEl("div", { text: book.name });
+    el.createDiv({ text: book.name });
   }
 
   // Perform action on the selected suggestion.
